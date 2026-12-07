@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>Y MARKET | Owner Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#090909;
+  --panel:#141414;
+  --panel2:#1b1b1b;
+  --orange:#ff8618;
+  --text:#fff;
+  --muted:#999;
+  --border:#292929;
+  --green:#19c37d;
+  --red:#ff4d4d;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#loginScreen{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:20px;
+}
+.login-card{
+  width:100%;max-width:390px;background:var(--panel);
+  padding:28px;border:1px solid var(--border);border-radius:22px;
+}
+.logo{
+  width:58px;height:58px;border-radius:18px;
+  background:var(--orange);color:#111;
+  display:grid;place-items:center;font-size:27px;font-weight:900;
+  margin-bottom:20px;
+}
+h1{font-size:25px;margin:0 0 8px}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
+.field{margin-top:17px}
+label{display:block;font-size:12px;color:#bbb;margin-bottom:8px}
+input,textarea,select{
+  width:100%;padding:14px;background:#0d0d0d;
+  color:white;border:1px solid var(--border);
+  border-radius:11px;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--orange)}
+textarea{resize:vertical;min-height:85px}
+.btn{
+  border:0;border-radius:11px;padding:13px 17px;
+  font-weight:800;background:var(--orange);color:#111;
+}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-full{width:100%;margin-top:20px}
+.btn-dark{background:#252525;color:white}
+.btn-danger{background:#3a1717;color:#ff7777}
+#loginMessage{color:#ff7777;font-size:12px;margin-top:12px}
+header{
+  height:70px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;position:sticky;top:0;background:#090909;
+  z-index:5;
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900}
+.brand-icon{
+  background:var(--orange);color:#111;border-radius:10px;
+  width:36px;height:36px;display:grid;place-items:center;
+}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}
+.header-right{display:flex;align-items:center;gap:12px}
+.owner-tag{font-size:11px;color:var(--green)}
+main{max-width:1100px;margin:auto;padding:25px 18px 60px}
+.welcome{margin-bottom:24px}
+.welcome h1{font-size:26px}
+.welcome p{color:var(--muted);font-size:13px}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:13px;margin-bottom:25px;
+}
+.stat{
+  background:var(--panel);border:1px solid var(--border);
+  padding:18px;border-radius:16px;
+}
+.stat span{font-size:11px;color:var(--muted)}
+.stat strong{display:block;font-size:27px;margin-top:9px}
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin:28px 0 15px;
+}
+.section-head h2{font-size:17px;margin:0}
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:17px;padding:18px;
+}
+.toolbar{display:flex;gap:10px;margin-bottom:14px}
+.toolbar input{flex:1}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{
+  padding:14px 11px;text-align:left;
+  border-bottom:1px solid var(--border);font-size:12px;
+}
+th{color:var(--muted);font-weight:600}
+td{color:#eee}
+.status{
+  padding:5px 9px;border-radius:20px;font-size:10px;
+  background:#123426;color:#43d99b;
+}
+.status.off{background:#351b1b;color:#ff7777}
+.actions{display:flex;gap:7px}
+.small-btn{
+  padding:8px 10px;border:0;border-radius:8px;
+  background:#292929;color:white;font-size:11px;
+}
+.small-btn.edit{color:var(--orange)}
+.small-btn.delete{color:#ff7777}
+.empty{text-align:center;padding:35px;color:var(--muted);font-size:13px}
+.modal{
+  position:fixed;inset:0;background:#000c;z-index:20;
+  display:flex;align-items:center;justify-content:center;
+  padding:15px;overflow-y:auto;
+}
+.modal-card{
+  width:100%;max-width:500px;background:#151515;
+  border:1px solid var(--border);border-radius:20px;
+  padding:22px;margin:auto;
+}
+.modal-top{display:flex;justify-content:space-between;align-items:center}
+.modal-top h2{font-size:19px}
+.close{
+  background:#292929;color:white;border:0;
+  width:34px;height:34px;border-radius:9px;
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .field{margin-top:14px}
+#toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  background:#242424;border:1px solid #444;padding:12px 18px;
+  border-radius:12px;font-size:12px;z-index:50;
+  display:none;max-width:90%;text-align:center;
+}
+@media(max-width:600px){
+  header{padding:0 14px}
+  .stats{gap:8px}
+  .stat{padding:13px}
+  .stat strong{font-size:22px}
+  .stat span{font-size:10px}
+  .welcome h1{font-size:22px}
+  .form-grid{grid-template-columns:1fr}
+  .header-right .owner-tag{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<!-- OWNER LOGIN -->
+<section id="loginScreen">
+  <div class="login-card">
+    <div class="logo">Y</div>
+    <h1>Y MARKET ADMIN</h1>
+    <p class="subtitle">Owner access only. Sign in using your registered owner account.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Email Address</label>
+        <input id="email" type="email" placeholder="Owner email" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Your password" required>
+      </div>
+      <button class="btn btn-full" id="loginBtn">SIGN IN</button>
+    </form>
+    <div id="loginMessage"></div>
+  </div>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminScreen" class="hidden">
+  <header>
+    <div class="brand">
+      <div class="brand-icon">Y</div>
+      <div>Y MARKET<small>OWNER CONTROL PANEL</small></div>
+    </div>
+    <div class="header-right">
+      <span class="owner-tag">● OWNER ACCOUNT</span>
+      <button class="btn btn-dark" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="welcome">
+      <h1>Dashboard Overview</h1>
+      <p>Manage your Y MARKET products and store inventory.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span>Total Products</span>
+        <strong id="totalCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>Active Products</span>
+        <strong id="activeCount">0</strong>
+      </div>
+      <div class="stat">
+        <span>Inactive Products</span>
+        <strong id="inactiveCount">0</strong>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>Product Management</h2>
+      <button class="btn" onclick="openModal()">+ Add Product</button>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <input id="searchInput" placeholder="Search products..." oninput="renderProducts()">
+        <button class="btn btn-dark" onclick="loadProducts()">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PRODUCT</th>
+              <th>CATEGORY</th>
+              <th>PLATFORM</th>
+              <th>TYPE</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody id="productRows">
+            <tr><td colspan="6" class="empty">Loading products...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div id="productModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h2 id="modalTitle">Add New Product</h2>
+      <button class="close" onclick="closeModal()">✕</button>
+    </div>
+
+    <form id="productForm">
+      <input type="hidden" id="productId">
+
+      <div class="field">
+        <label>Product Name</label>
+        <input id="productName" required placeholder="Enter product name">
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Category</label>
+          <select id="category" required>
+            <option value="Apps">Apps</option>
+            <option value="Games">Games</option>
+            <option value="Software">Software</option>
+            <option value="Tools">Tools</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Platform</label>
+          <select id="platform" required>
+            <option value="Android">Android</option>
+            <option value="PC">PC</option>
+            <option value="Both">Both</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Product Type</label>
+          <select id="type" required>
+            <option value="Free">Free</option>
+            <option value="Paid">Paid</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Price</label>
+          <input id="price" type="number" min="0" step="0.01" value="0">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Description</label>
+        <textarea id="description" placeholder="Describe this product..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Product Status</label>
+        <select id="isActive">
+          <option value="true">Active – Show in Store</option>
+          <option value="false">Inactive – Hide from Store</option>
+        </select>
+      </div>
+
+      <button class="btn btn-full" id="saveBtn">SAVE PRODUCT</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://awtdqztwqlamcpuvhgue.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Gkg5AIdVW61n1S-lGsa4kw_0KGGBxn6";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let products = [];
+let currentOwner = null;
+
+const $ = id => document.getElementById(id);
+
+function toast(message){
+  const el = $("toast");
+  el.textContent = message;
+  el.style.display = "block";
+  setTimeout(()=>el.style.display="none",3000);
+}
+
+function showLogin(message=""){
+  $("adminScreen").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  $("loginMessage").textContent = message;
+}
+
+async function checkOwner(){
+  const {data:{session}} = await db.auth.getSession();
+
+  if(!session){
+    showLogin();
+    return false;
+  }
+
+  const {data:profile,error} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id",session.user.id)
+    .single();
+
+  if(error || !profile || profile.role !== "owner"){
+    await db.auth.signOut();
+    showLogin("Access denied. This account is not an owner.");
+    return false;
+  }
+
+  currentOwner = session.user;
+  $("loginScreen").classList.add("hidden");
+  $("adminScreen").classList.remove("hidden");
+
+  await loadProducts();
+  return true;
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const btn=$("loginBtn");
+  btn.disabled=true;
+  btn.textContent="SIGNING IN...";
+
+  const {error}=await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+
+  btn.disabled=false;
+  btn.textContent="SIGN IN";
+
+  if(error){
+    $("loginMessage").textContent=error.message;
+    return;
+  }
+
+  await checkOwner();
+});
+
+async function logout(){
+  await db.auth.signOut();
+  currentOwner=null;
+  showLogin("You have signed out.");
+}
+
+async function loadProducts(){
+  $("productRows").innerHTML=
+    '<tr><td colspan="6" class="empty">Loading products...</td></tr>';
+
+  const {data,error}=await db
+    .from("products")
+    .select("id,name,category,platform,type,price,description,is_active,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("productRows").innerHTML=
+      '<tr><td colspan="6" class="empty">Could not load products: '+escapeHTML(error.message)+'</td></tr>';
+    toast("Failed to load products.");
+    return;
+  }
+
+  products=data||[];
+  updateStats();
+  renderProducts();
+}
+
+function updateStats(){
+  $("totalCount").textContent=products.length;
+  $("activeCount").textContent=products.filter(p=>p.is_active).length;
+  $("inactiveCount").textContent=products.filter(p=>!p.is_active).length;
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[char]));
+}
+
+function renderProducts(){
+  const query=$("searchInput").value.toLowerCase();
+
+  const filtered=products.filter(p=>
+    String(p.name||"").toLowerCase().includes(query) ||
+    String(p.category||"").toLowerCase().includes(query)
+  );
+
+  if(!filtered.length){
+    $("productRows").innerHTML=
+      '<tr><td colspan="6" class="empty">No products found.</td></tr>';
+    return;
+  }
+
+  $("productRows").innerHTML=filtered.map(p=>`
+    <tr>
+      <td><strong>${escapeHTML(p.name)}</strong></td>
+      <td>${escapeHTML(p.category)}</td>
+      <td>${escapeHTML(p.platform)}</td>
+      <td>${escapeHTML(p.type)}</td>
+      <td>
+        <span class="status ${p.is_active?'':'off'}">
+          ${p.is_active?'ACTIVE':'INACTIVE'}
+        </span>
+      </td>
+      <td>
+        <div class="actions">
+          <button class="small-btn edit" onclick="editProduct('${p.id}')">Edit</button>
+          <button class="small-btn" onclick="toggleProduct('${p.id}')">
+            ${p.is_active?'Hide':'Show'}
+          </button>
+          <button class="small-btn delete" onclick="deleteProduct('${p.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function openModal(){
+  $("productForm").reset();
+  $("productId").value="";
+  $("price").value="0";
+  $("isActive").value="true";
+  $("modalTitle").textContent="Add New Product";
+  $("saveBtn").textContent="SAVE PRODUCT";
+  $("productModal").classList.remove("hidden");
+}
+
+function closeModal(){
+  $("productModal").classList.add("hidden");
+}
+
+function editProduct(id){
+  const p=products.find(item=>String(item.id)===String(id));
+  if(!p)return;
+
+  $("productId").value=p.id;
+  $("productName").value=p.name||"";
+  $("category").value=p.category||"Apps";
+  $("platform").value=p.platform||"Android";
+  $("type").value=p.type||"Free";
+  $("price").value=p.price??0;
+  $("description").value=p.description||"";
+  $("isActive").value=String(!!p.is_active);
+
+  $("modalTitle").textContent="Edit Product";
+  $("saveBtn").textContent="UPDATE PRODUCT";
+  $("productModal").classList.remove("hidden");
+}
+
+$("productForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const btn=$("saveBtn");
+  btn.disabled=true;
+  btn.textContent="SAVING...";
+
+  const id=$("productId").value;
+
+  const payload={
+    name:$("productName").value.trim(),
+    category:$("category").value,
+    platform:$("platform").value,
+    type:$("type").value,
+    price:Number($("price").value)||0,
+    description:$("description").value.trim(),
+    is_active:$("isActive").value==="true"
+  };
+
+  let result;
+
+  if(id){
+    result=await db.from("products").update(payload).eq("id",id);
+  }else{
+    result=await db.from("products").insert(payload);
+  }
+
+  btn.disabled=false;
+  btn.textContent=id?"UPDATE PRODUCT":"SAVE PRODUCT";
+
+  if(result.error){
+    toast("Error: "+result.error.message);
+    return;
+  }
+
+  closeModal();
+  toast(id?"Product updated successfully.":"Product added successfully.");
+  await loadProducts();
+});
+
+async function toggleProduct(id){
+  const p=products.find(item=>String(item.id)===String(id));
+  if(!p)return;
+
+  const {error}=await db.from("products")
+    .update({is_active:!p.is_active})
+    .eq("id",id);
+
+  if(error){
+    toast(error.message);
+    return;
+  }
+
+  toast("Product status updated.");
+  await loadProducts();
+}
+
+async function deleteProduct(id){
+  const p=products.find(item=>String(item.id)===String(id));
+  if(!p)return;
+
+  if(!confirm(`Delete "${p.name}" permanently?`))return;
+
+  const {error}=await db.from("products").delete().eq("id",id);
+
+  if(error){
+    toast("Delete failed: "+error.message);
+    return;
+  }
+
+  toast("Product deleted.");
+  await loadProducts();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){
+    showLogin();
+  }
+});
+
+checkOwner();
+</script>
+</body>
+</html>
