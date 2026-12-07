@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101114">
+<title>Y MARKET</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#101114;--surface:#191a1f;--surface2:#222329;
+--orange:#ff8b32;--text:#f7f7f7;--muted:#999ba5;
+--line:#303138;--green:#70d99b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#app{min-height:100vh;padding-bottom:85px}
+header{
+height:66px;display:flex;align-items:center;justify-content:space-between;
+padding:0 17px;background:#101114f5;position:sticky;top:0;z-index:10;
+border-bottom:1px solid #ffffff0d;backdrop-filter:blur(15px)
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;letter-spacing:-1px}
+.brand img{width:39px;height:39px;object-fit:cover;border-radius:12px}
+.brand span{color:var(--orange)}
+.header-actions{display:flex;gap:9px}
+.circle-btn{
+width:39px;height:39px;border-radius:50%;border:1px solid var(--line);
+background:var(--surface);color:white;font-size:17px
+}
+main{max-width:850px;margin:auto;padding:18px 16px 30px}
+.page{display:none;animation:appear .2s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.greeting{display:flex;justify-content:space-between;align-items:center;margin:7px 0 19px}
+.greeting h2{font-size:21px;margin:0 0 5px;letter-spacing:-.7px}
+.greeting p{font-size:12px;color:var(--muted);margin:0}
+.avatar{width:43px;height:43px;border-radius:50%;object-fit:cover;border:2px solid var(--orange)}
+.search{
+display:flex;align-items:center;gap:10px;background:var(--surface);
+border:1px solid var(--line);border-radius:14px;padding:0 14px;height:49px;margin-bottom:20px
+}
+.search span{font-size:18px;color:var(--muted)}
+.search input{background:none;border:0;outline:0;color:white;width:100%;font-size:13px}
+.hero{
+position:relative;overflow:hidden;border-radius:20px;padding:24px 20px;
+background:linear-gradient(115deg,#39200f,#201812 56%,#171719);
+border:1px solid #77431e;margin-bottom:25px;min-height:174px
+}
+.hero:after{
+content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+right:-45px;top:-60px;background:#ff8b3224;filter:blur(8px)
+}
+.hero small{color:#ffb474;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.hero h1{font-size:27px;line-height:1.12;margin:12px 0 9px;max-width:270px;letter-spacing:-1px}
+.hero h1 span{color:var(--orange)}
+.hero p{font-size:11px;color:#d0bfb2;line-height:1.6;max-width:250px;margin:0 0 15px}
+.hero button{background:var(--orange);color:#17100a;border:0;border-radius:9px;padding:10px 15px;font-size:10px;font-weight:900}
+.hero-mark{position:absolute;right:18px;bottom:16px;font-size:70px;color:#ff9b4b;opacity:.8;z-index:1}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 1px 13px}
+.section-head h3{font-size:15px;margin:0;font-weight:800}
+.section-head button{background:none;border:0;color:var(--orange);font-size:10px;font-weight:800}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.category{
+background:var(--surface);border:1px solid var(--line);border-radius:13px;
+padding:13px 4px;text-align:center;color:white
+}
+.category .emoji{font-size:22px;display:block;margin-bottom:8px}
+.category span:last-child{font-size:9px;color:#c3c3c8;font-weight:600}
+.category:active{border-color:var(--orange)}
+.horizontal{display:flex;gap:12px;overflow-x:auto;padding-bottom:5px;scrollbar-width:none}
+.horizontal::-webkit-scrollbar{display:none}
+.feature-card{
+min-width:245px;max-width:245px;padding:15px;border-radius:16px;
+background:linear-gradient(135deg,#25262c,#191a1f);
+border:1px solid var(--line)
+}
+.feature-top{display:flex;gap:12px;align-items:center}
+.app-icon{
+width:54px;height:54px;border-radius:15px;display:grid;place-items:center;
+font-size:25px;flex-shrink:0;background:linear-gradient(140deg,#4a2c17,#251a13);
+border:1px solid #79502f
+}
+.feature-card h4{font-size:12px;margin:0 0 5px}
+.feature-card p{font-size:10px;color:var(--muted);margin:0}
+.feature-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:15px}
+.price{font-size:10px;color:var(--green);font-weight:800}
+.feature-bottom button{background:var(--surface2);border:0;color:white;border-radius:8px;padding:8px 12px;font-size:9px;font-weight:800}
+.product-list{display:grid;gap:10px}
+.product-row{
+display:flex;align-items:center;gap:12px;padding:12px;
+background:var(--surface);border:1px solid #292a30;border-radius:14px
+}
+.product-row .app-icon{width:51px;height:51px}
+.product-info{flex:1;min-width:0}
+.product-info h4{font-size:12px;margin:0 0 5px}
+.product-info p{font-size:10px;color:var(--muted);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.product-info small{display:block;color:#d99a60;font-size:9px;margin-top:6px}
+.row-action{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.row-action button{border:0;background:var(--surface2);color:white;padding:8px 10px;border-radius:8px;font-size:9px;font-weight:800}
+.row-action button.primary{background:var(--orange);color:#15100b}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:12px;scrollbar-width:none}
+.chip{white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:#bbb;padding:9px 14px;border-radius:22px;font-size:10px}
+.chip.active{background:var(--orange);color:#17100a;border-color:var(--orange);font-weight:800}
+.page-title{font-size:22px;margin:8px 0 6px}
+.page-desc{font-size:11px;color:var(--muted);margin:0 0 20px}
+.bottom-nav{
+position:fixed;bottom:0;left:0;right:0;z-index:20;height:73px;
+background:#17181cf7;border-top:1px solid #ffffff12;backdrop-filter:blur(18px);
+display:flex;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)
+}
+.nav-item{flex:1;background:none;border:0;color:#858792;font-size:9px;font-weight:600;height:60px}
+.nav-item .nav-icon{display:block;font-size:20px;margin-bottom:5px}
+.nav-item.active{color:var(--orange)}
+.profile-hero{
+display:flex;align-items:center;gap:14px;background:var(--surface);
+border:1px solid var(--line);padding:18px;border-radius:17px;margin:20px 0
+}
+.profile-hero img{width:60px;height:60px;border-radius:18px;object-fit:cover}
+.profile-hero h3{font-size:15px;margin:0 0 6px}
+.profile-hero p{font-size:10px;color:var(--muted);margin:0}
+.settings-item{
+width:100%;display:flex;align-items:center;gap:12px;padding:16px;
+border:1px solid var(--line);background:var(--surface);color:white;
+border-radius:12px;margin-bottom:9px;text-align:left;font-size:12px
+}
+.settings-item span:first-child{font-size:17px;width:25px}
+.settings-item span:last-child{margin-left:auto;color:var(--muted)}
+.empty{padding:35px 10px;text-align:center;color:var(--muted);font-size:12px}
+.modal{
+position:fixed;inset:0;background:#000b;z-index:40;display:none;
+align-items:flex-end;justify-content:center
+}
+.modal.show{display:flex}
+.modal-card{
+width:100%;max-width:560px;background:#1a1b20;border:1px solid var(--line);
+border-radius:23px 23px 0 0;padding:24px 20px 35px;max-height:85vh;overflow:auto
+}
+.modal-close{float:right;border:0;background:var(--surface2);color:white;border-radius:50%;width:34px;height:34px}
+.modal-card h2{font-size:21px;margin:12px 0 7px}
+.modal-card p{font-size:12px;color:var(--muted);line-height:1.7}
+.modal-card .app-icon{width:70px;height:70px;font-size:30px}
+.modal-card .primary{width:100%;padding:14px;border:0;background:var(--orange);color:#111;border-radius:10px;font-weight:900;margin-top:15px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#303036;color:white;padding:12px 17px;border-radius:10px;font-size:11px;z-index:70;display:none;max-width:90%;text-align:center}
+#auth{
+min-height:100vh;display:grid;place-items:center;padding:20px;
+background:radial-gradient(circle at 50% 0,#56301866,transparent 45%),var(--bg)
+}
+.auth-box{width:100%;max-width:410px;background:var(--surface);border:1px solid var(--line);border-radius:23px;padding:25px}
+.auth-logo{text-align:center;margin-bottom:24px}
+.auth-logo img{width:74px;height:74px;border-radius:21px;object-fit:cover}
+.auth-logo h1{font-size:23px;margin:12px 0 5px}
+.auth-logo h1 span{color:var(--orange)}
+.auth-logo p{font-size:10px;color:var(--muted)}
+.tabs{display:flex;background:#101114;padding:5px;border-radius:10px;margin-bottom:22px}
+.tabs button{flex:1;border:0;background:none;color:#888;padding:12px;border-radius:8px;font-size:11px}
+.tabs button.active{background:var(--orange);color:#17100a;font-weight:900}
+.auth-box h2{font-size:21px;margin:0 0 7px}
+.auth-sub{font-size:11px;color:var(--muted);margin:0 0 20px}
+.auth-box label{display:block;font-size:10px;color:#bbb;margin:14px 0 7px}
+.auth-box input{width:100%;padding:14px;background:#101114;border:1px solid var(--line);border-radius:10px;color:white;outline:none}
+.auth-box input:focus{border-color:var(--orange)}
+.auth-submit{width:100%;padding:15px;background:var(--orange);color:#111;border:0;border-radius:10px;font-size:11px;font-weight:900;margin-top:20px}
+.auth-submit:disabled{opacity:.5}
+.text-btn{background:none;border:0;color:var(--orange);font-size:10px;margin-top:15px}
+.message{display:none;margin-top:14px;padding:12px;border-radius:9px;font-size:11px;line-height:1.5}
+.message.error{display:block;background:#421e1e;color:#ffb0b0}
+.message.success{display:block;background:#173522;color:#a8efb9}
+footer{text-align:center;color:#666;font-size:9px;padding:30px 0}
+@media(min-width:700px){
+main{padding-top:28px}
+#app{padding-bottom:90px}
+.bottom-nav{left:50%;transform:translateX(-50%);width:min(100%,600px);border:1px solid var(--line);border-radius:18px 18px 0 0}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<section id="auth">
+ <div class="auth-box">
+  <div class="auth-logo">
+   <img src="https://img3.pixhost.to/images/7745/822708859_upload.jpg" alt="Y MARKET">
+   <h1>Y <span>MARKET</span></h1>
+   <p>YOUR DIGITAL MARKETPLACE</p>
+  </div>
+  <div class="tabs">
+   <button id="loginTab" class="active" onclick="setMode('login')">LOGIN</button>
+   <button id="registerTab" onclick="setMode('register')">REGISTER</button>
+  </div>
+  <h2 id="authTitle">Welcome Back</h2>
+  <p class="auth-sub" id="authSub">Sign in to explore Y MARKET.</p>
+  <form id="authForm">
+   <div id="usernameField" class="hidden">
+    <label>USERNAME</label>
+    <input id="username" minlength="3" maxlength="24" placeholder="Choose username">
+   </div>
+   <label>EMAIL ADDRESS</label>
+   <input id="email" type="email" required placeholder="Enter email" autocomplete="email">
+   <label>PASSWORD</label>
+   <input id="password" type="password" required minlength="6" placeholder="Enter password" autocomplete="current-password">
+   <button id="authSubmit" class="auth-submit">SIGN IN</button>
+  </form>
+  <button id="forgot" class="text-btn" onclick="forgotPassword()">Forgot password?</button>
+  <div id="authMessage" class="message"></div>
+ </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+<header>
+ <div class="brand">
+  <img src="https://img3.pixhost.to/images/7745/822708859_upload.jpg" alt="Y MARKET">
+  Y <span>MARKET</span>
+ </div>
+ <div class="header-actions">
+  <button class="circle-btn" onclick="go('favorites')">♡</button>
+  <button class="circle-btn" onclick="go('profile')">◉</button>
+ </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="page active" id="home">
+ <div class="greeting">
+  <div><h2 id="welcome">Discover something new.</h2><p>Your digital world starts here.</p></div>
+  <img class="avatar" src="https://img3.pixhost.to/images/7745/822708859_upload.jpg" alt="Profile">
+ </div>
+ <div class="search"><span>⌕</span><input id="homeSearch" placeholder="Search apps, games and more..." oninput="searchProducts(this.value)"></div>
+ <div class="hero">
+  <small>WELCOME TO Y MARKET</small>
+  <h1>Everything digital.<br><span>One marketplace.</span></h1>
+  <p>Explore apps, games and software for Android and PC.</p>
+  <button onclick="go('explore')">EXPLORE NOW →</button>
+  <div class="hero-mark">✦</div>
+ </div>
+ <div class="section-head"><h3>Explore Categories</h3><button onclick="go('explore')">SEE ALL</button></div>
+ <div class="categories">
+  <button class="category" onclick="categoryGo('Apps')"><span class="emoji">▣</span><span>Apps</span></button>
+  <button class="category" onclick="categoryGo('Games')"><span class="emoji">🎮</span><span>Games</span></button>
+  <button class="category" onclick="categoryGo('Software')"><span class="emoji">💻</span><span>Software</span></button>
+  <button class="category" onclick="categoryGo('Android')"><span class="emoji">📱</span><span>Android</span></button>
+ </div>
+ <div class="section-head"><h3>Featured Apps</h3><button onclick="go('explore')">VIEW ALL</button></div>
+ <div class="horizontal" id="featured"></div>
+ <div class="section-head"><h3>Recently Added</h3><button onclick="go('explore')">MORE</button></div>
+ <div class="product-list" id="recent"></div>
+</section>
+
+<!-- EXPLORE -->
+<section class="page" id="explore">
+ <h2 class="page-title">Explore Store</h2>
+ <p class="page-desc">Find your next favourite app or game.</p>
+ <div class="search"><span>⌕</span><input id="exploreSearch" placeholder="Search the marketplace..." oninput="renderExplore()"></div>
+ <div class="chips" id="chips">
+  <button class="chip active" onclick="pickFilter('All',this)">All</button>
+  <button class="chip" onclick="pickFilter('Apps',this)">Apps</button>
+  <button class="chip" onclick="pickFilter('Games',this)">Games</button>
+  <button class="chip" onclick="pickFilter('Software',this)">Software</button>
+  <button class="chip" onclick="pickFilter('Android',this)">Android</button>
+  <button class="chip" onclick="pickFilter('PC',this)">PC</button>
+ </div>
+ <div class="product-list" id="allProducts"></div>
+ <div id="noResults" class="empty hidden">No products found.</div>
+</section>
+
+<!-- FAVORITES -->
+<section class="page" id="favorites">
+ <h2 class="page-title">My Favorites ♡</h2>
+ <p class="page-desc">Your saved products.</p>
+ <div class="product-list" id="favoriteList"></div>
+ <div id="noFavorites" class="empty">You have not saved any products yet.</div>
+</section>
+
+<!-- DOWNLOADS -->
+<section class="page" id="downloads">
+ <h2 class="page-title">Downloads</h2>
+ <p class="page-desc">Your download activity will appear here.</p>
+ <div class="product-list" id="downloadList"></div>
+ <div id="noDownloads" class="empty">Your download history is empty.</div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+ <h2 class="page-title">My Account</h2>
+ <p class="page-desc">Manage your Y MARKET account.</p>
+ <div class="profile-hero">
+  <img src="https://img3.pixhost.to/images/7745/822708859_upload.jpg" alt="Profile">
+  <div><h3 id="profileUsername">Y MARKET User</h3><p id="profileEmail"></p><p id="profileRole">Customer Account</p></div>
+ </div>
+ <button class="settings-item"><span>◉</span><span>Account Information</span><span>›</span></button>
+ <button class="settings-item" onclick="go('favorites')"><span>♡</span><span>My Favorites</span><span>›</span></button>
+ <button class="settings-item" onclick="go('downloads')"><span>⇩</span><span>Download History</span><span>›</span></button>
+ <button class="settings-item" onclick="resetPassword()"><span>♧</span><span>Reset Password</span><span>›</span></button>
+ <button class="settings-item" onclick="logout()"><span>↪</span><span>Logout</span><span>›</span></button>
+ <footer>Y MARKET · POWERED BY YASSER TECH SOLUTIONS</footer>
+</section>
+</main>
+
+<nav class="bottom-nav">
+ <button class="nav-item active" data-page="home" onclick="go('home')"><span class="nav-icon">⌂</span>Home</button>
+ <button class="nav-item" data-page="explore" onclick="go('explore')"><span class="nav-icon">▦</span>Explore</button>
+ <button class="nav-item" data-page="favorites" onclick="go('favorites')"><span class="nav-icon">♡</span>Saved</button>
+ <button class="nav-item" data-page="downloads" onclick="go('downloads')"><span class="nav-icon">⇩</span>Downloads</button>
+ <button class="nav-item" data-page="profile" onclick="go('profile')"><span class="nav-icon">◉</span>Profile</button>
+</nav>
+</div>
+
+<!-- PRODUCT DETAILS -->
+<div class="modal" id="productModal" onclick="if(event.target===this)closeModal()">
+ <div class="modal-card">
+  <button class="modal-close" onclick="closeModal()">×</button>
+  <div id="modalIcon" class="app-icon">✦</div>
+  <h2 id="modalName">Product</h2>
+  <p id="modalMeta"></p>
+  <p id="modalDescription"></p>
+  <button id="modalFavorite" class="primary" onclick="toggleCurrentFavorite()">♡ SAVE TO FAVORITES</button>
+  <p style="text-align:center;font-size:10px">Product downloads will be enabled when the product database and Admin Dashboard are connected.</p>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL="https://awtdqztwqlamcpuvhgue.supabase.co";
+const SUPABASE_KEY="sb_publishable_Gkg5AIdVW61n1S-lGsa4kw_0KGGBxn6";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const products=[
+{id:"demo1",name:"Productivity Tools",category:"Apps",platform:"Android",type:"Free",icon:"✦",description:"Useful tools to organise your daily activities."},
+{id:"demo2",name:"Mobile Gaming Hub",category:"Games",platform:"Android",type:"Free",icon:"🎮",description:"Discover mobile gaming experiences."},
+{id:"demo3",name:"PC Utilities",category:"Software",platform:"PC",type:"Free",icon:"💻",description:"Useful tools and utilities for your PC."},
+{id:"demo4",name:"Photo Editor",category:"Apps",platform:"Android",type:"Free",icon:"▧",description:"Explore creative photo editing tools."},
+{id:"demo5",name:"Desktop Essentials",category:"Software",platform:"PC",type:"Free",icon:"⌘",description:"Helpful desktop software collection."},
+{id:"demo6",name:"Arcade Collection",category:"Games",platform:"PC",type:"Free",icon:"👾",description:"Explore a collection of arcade games."}
+];
+
+let user=null,profile=null,filter="All",currentProduct=null;
+let favorites=JSON.parse(localStorage.getItem("ym_favs")||"[]");
+let downloads=JSON.parse(localStorage.getItem("ym_downloads")||"[]");
+const $=id=>document.getElementById(id);
+
+function toast(msg){
+ const t=$("toast");t.textContent=msg;t.style.display="block";
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2500);
+}
+function authMessage(msg,type){
+ $("authMessage").textContent=msg;$("authMessage").className="message "+type;
+}
+let mode="login";
+function setMode(m){
+ mode=m;
+ $("loginTab").classList.toggle("active",m==="login");
+ $("registerTab").classList.toggle("active",m==="register");
+ $("usernameField").classList.toggle("hidden",m!=="register");
+ $("forgot").classList.toggle("hidden",m!=="login");
+ $("authTitle").textContent=m==="login"?"Welcome Back":"Create Account";
+ $("authSub").textContent=m==="login"?"Sign in to explore Y MARKET.":"Join Y MARKET today.";
+ $("authSubmit").textContent=m==="login"?"SIGN IN":"CREATE ACCOUNT";
+ $("authMessage").className="message";
+ $("password").autocomplete=m==="login"?"current-password":"new-password";
+}
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("authSubmit");btn.disabled=true;btn.textContent="PLEASE WAIT...";
+ try{
+  const email=$("email").value.trim(),password=$("password").value;
+  if(mode==="register"){
+   const username=$("username").value.trim();
+   if(username.length<3)throw Error("Username must have at least 3 characters.");
+   if(!/^[a-zA-Z0-9_.-]+$/.test(username))throw Error("Use letters, numbers, dots, underscores or hyphens in username.");
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});
+   if(error)throw error;
+   if(data.session)await enterApp(data.user);
+   else authMessage("Account created. Check your email for the confirmation link, then log in.","success");
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   await enterApp(data.user);
+  }
+ }catch(err){authMessage(err.message||"Unable to continue.","error")}
+ finally{btn.disabled=false;btn.textContent=mode==="login"?"SIGN IN":"CREATE ACCOUNT"}
+});
+async function forgotPassword(){
+ const email=$("email").value.trim();
+ if(!email){authMessage("Enter your email first.","error");return}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ if(error)authMessage(error.message,"error");
+ else authMessage("Password reset email sent. Check your inbox.","success");
+}
+async function enterApp(u){
+ user=u;
+ const {data,error}=await db.from("profiles").select("username,role").eq("id",u.id).maybeSingle();
+ profile=data||{};
+ $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+ const name=profile.username||u.email?.split("@")[0]||"User";
+ $("welcome").textContent="Hello, "+name+"!";
+ $("profileUsername").textContent=name;
+ $("profileEmail").textContent=u.email||"";
+ $("profileRole").textContent=profile.role==="owner"?"Owner Account":"Customer Account";
+ renderHome();go("home");
+}
+async function logout(){
+ await db.auth.signOut();user=null;profile=null;
+ $("app").classList.add("hidden");$("auth").classList.remove("hidden");
+ $("authForm").reset();setMode("login");
+}
+function go(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="explore")renderExplore();
+ if(page==="favorites")renderFavorites();
+ if(page==="downloads")renderDownloads();
+ window.scrollTo(0,0);
+}
+function categoryGo(c){filter=c;go("explore");document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("active",b.textContent===c));renderExplore()}
+function productCard(p){
+ const el=document.createElement("div");el.className="product-row";
+ const icon=document.createElement("div");icon.className="app-icon";icon.textContent=p.icon;
+ const info=document.createElement("div");info.className="product-info";
+ const h=document.createElement("h4");h.textContent=p.name;
+ const desc=document.createElement("p");desc.textContent=p.description;
+ const small=document.createElement("small");small.textContent=p.platform+" · "+p.category+" · "+p.type;
+ info.append(h,desc,small);
+ const actions=document.createElement("div");actions.className="row-action";
+ const view=document.createElement("button");view.className="primary";view.textContent="VIEW";view.onclick=()=>openProduct(p);
+ const fav=document.createElement("button");fav.textContent=favorites.includes(p.id)?"♥":"♡";fav.onclick=()=>{toggleFavorite(p);renderAll()};
+ actions.append(view,fav);el.append(icon,info,actions);return el;
+}
+function renderHome(){
+ const featured=$("featured");featured.innerHTML="";
+ products.slice(0,4).forEach(p=>{
+  const c=document.createElement("div");c.className="feature-card";
+  const top=document.createElement("div");top.className="feature-top";
+  const ic=document.createElement("div");ic.className="app-icon";ic.textContent=p.icon;
+  const inf=document.createElement("div");
+  const h=document.createElement("h4");h.textContent=p.name;
+  const d=document.createElement("p");d.textContent=p.platform+" · "+p.category;
+  inf.append(h,d);top.append(ic,inf);
+  const bottom=document.createElement("div");bottom.className="feature-bottom";
+  const price=document.createElement("span");price.className="price";price.textContent=p.type.toUpperCase();
+  const btn=document.createElement("button");btn.textContent="VIEW DETAILS";btn.onclick=()=>openProduct(p);
+  bottom.append(price,btn);c.append(top,bottom);featured.append(c);
+ });
+ const recent=$("recent");recent.innerHTML="";
+ products.slice().reverse().slice(0,3).forEach(p=>recent.append(productCard(p)));
+}
+function pickFilter(f,btn){
+ filter=f;document.querySelectorAll(".chip").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");renderExplore();
+}
+function renderExplore(){
+ const q=$("exploreSearch").value.toLowerCase();
+ const list=$("allProducts");list.innerHTML="";
+ const found=products.filter(p=>(filter==="All"||p.category===filter||p.platform===filter)&&
+ (p.name+" "+p.description+" "+p.category+" "+p.platform).toLowerCase().includes(q));
+ found.forEach(p=>list.append(productCard(p)));
+ $("noResults").classList.toggle("hidden",found.length>0);
+}
+function searchProducts(q){go("explore");$("exploreSearch").value=q;renderExplore()}
+function toggleFavorite(p){
+ favorites=favorites.includes(p.id)?favorites.filter(x=>x!==p.id):[...favorites,p.id];
+ localStorage.setItem("ym_favs",JSON.stringify(favorites));
+ toast(favorites.includes(p.id)?"Added to favorites":"Removed from favorites");
+}
+function renderFavorites(){
+ const list=$("favoriteList");list.innerHTML="";
+ const found=products.filter(p=>favorites.includes(p.id));
+ found.forEach(p=>list.append(productCard(p)));
+ $("noFavorites").classList.toggle("hidden",found.length>0);
+}
+function renderDownloads(){
+ const list=$("downloadList");list.innerHTML="";
+ const found=products.filter(p=>downloads.includes(p.id));
+ found.forEach(p=>list.append(productCard(p)));
+ $("noDownloads").classList.toggle("hidden",found.length>0);
+}
+function openProduct(p){
+ currentProduct=p;
+ $("modalIcon").textContent=p.icon;$("modalName").textContent=p.name;
+ $("modalMeta").textContent=p.platform+" · "+p.category+" · "+p.type;
+ $("modalDescription").textContent=p.description;
+ $("modalFavorite").textContent=favorites.includes(p.id)?"♥ SAVED":"♡ SAVE TO FAVORITES";
+ $("productModal").classList.add("show");
+}
+function closeModal(){$("productModal").classList.remove("show")}
+function toggleCurrentFavorite(){
+ if(!currentProduct)return;
+ toggleFavorite(currentProduct);
+ $("modalFavorite").textContent=favorites.includes(currentProduct.id)?"♥ SAVED":"♡ SAVE TO FAVORITES";
+ renderAll();
+}
+function renderAll(){renderHome();renderExplore();renderFavorites();renderDownloads()}
+async function resetPassword(){
+ const email=user?.email;
+ if(!email){toast("Email not found.");return}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ toast(error?error.message:"Password reset link sent to your email.");
+}
+(async()=>{
+ const {data:{session}}=await db.auth.getSession();
+ if(session)await enterApp(session.user);
+})();
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){}
+});
+</script>
+</body>
+</html>
